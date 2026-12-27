@@ -1,0 +1,8 @@
+namespace refused
+
+pub fn first_then_push() -> str {
+    let names: Vec<str> = ["ada", "grace"]
+    let first = names[0]
+    names.push("edsger")
+    "$first came first"
+}

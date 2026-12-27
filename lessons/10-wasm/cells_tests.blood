@@ -1,0 +1,41 @@
+namespace cells
+
+priv fn advance(grid: Vec<u8>, width: u64) -> Vec<u8> {
+    let next = Vec.filled<u8>(grid.len(), 0)
+    step(grid, mut next, width, grid.len() / width)
+    next
+}
+
+priv fn alive(grid: Vec<u8>) -> Vec<bool> {
+    let out: Vec<bool> = []
+    for c in grid { out.push(c != 0) }
+    out
+}
+
+const BLINKER: [u8; 25] = [
+    0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0,
+    0, 1, 1, 1, 0,
+    0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0,
+]
+
+test "a blinker flips and flips back" {
+    let start: Vec<u8> = BLINKER.to_vec()
+    let turned = advance(start, 5)
+    assert turned[7] == 1 && turned[12] == 2 && turned[17] == 1
+    assert turned[11] == 0 && turned[13] == 0
+    assert alive(advance(turned, 5)) == alive(start)
+}
+
+test "an empty grid stays empty" (seed: u64, mut t: std.Tape) {
+    let side = 3 + t.pick(8)
+    let empty = Vec.filled<u8>(side * side, 0)
+    assert advance(empty, side) == empty
+}
+
+test "mismatched sizes are refused" {
+    let grid = Vec.filled<u8>(9, 0)
+    let next = Vec.filled<u8>(8, 0)
+    assert cells_step(grid, mut next, 3) == 0
+}

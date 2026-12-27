@@ -1,0 +1,53 @@
+namespace errors
+
+@derive(Copy, Eq, Show)
+pub enum AgeError {
+    NotANumber
+    TooOld { age: u64 }
+}
+
+/// The signature lists every way this can go wrong.
+pub fn parse_age(text: str) -> u64 fails { AgeError } {
+    let age = std.num.parse_u64(text.trim()) catch { _ => fail AgeError.NotANumber }
+    if age > 130 { fail AgeError.TooOld { age } }
+    age
+}
+
+/// `?` passes a failure up, so this function has to list `AgeError` as well.
+pub fn years_apart(a: str, b: str) -> u64 fails { AgeError } {
+    let x = parse_age(a)?
+    let y = parse_age(b)?
+    if x > y { x - y } else { y - x }
+}
+
+/// `catch` handles each case. After this, nothing can fail.
+pub fn describe(text: str) -> str {
+    try {
+        let age = parse_age(text)?
+        "age $age"
+    } catch {
+        AgeError.NotANumber => "that is not a number",
+        AgeError.TooOld { age } => "$age is a stretch",
+    }
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    for text in ["42", "abc", "900"] {
+        std.sys.Stdio.write_out("${describe(text)}\n")?
+    }
+    std.sys.Stdio.write_out("years apart: ${years_apart("30", "42") ?? 0}\n")?
+}
+
+test "good input" {
+    assert parse_age(" 42 ")? == 42
+    assert years_apart("30", "42")? == 12
+}
+
+test "`??` swaps any failure for a default" {
+    assert (parse_age("abc") ?? 0) == 0
+}
+
+test "each failure gets its own message" {
+    assert describe("abc") == "that is not a number"
+    assert describe("900") == "900 is a stretch"
+}

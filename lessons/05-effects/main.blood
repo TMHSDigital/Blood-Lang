@@ -1,0 +1,52 @@
+namespace effects
+
+/// Counts the visits stored in a file. `needs` says it touches the file system,
+/// and nothing else.
+pub fn record_visit(path: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    let seen = if std.sys.Fs.exists(path)? {
+        std.num.parse_u64(std.sys.Fs.read_text(path)?) ?? 0
+    } else {
+        0
+    }
+    std.sys.write_text(path, "${seen + 1}")?
+    seen + 1
+}
+
+/// Your own service: an interface that callers ask for by name.
+pub service Greeter {
+    fn greet(name: str) -> str;
+}
+
+/// A layer is one implementation of a service.
+pub layer Greeter.Friendly: Greeter {
+    fn greet(name: str) -> str { "hey $name!" }
+}
+
+pub layer Greeter.Formal: Greeter {
+    fn greet(name: str) -> str { "Good evening, $name." }
+}
+
+pub fn welcome(name: str, visits: u64) -> str needs { Greeter } {
+    "${Greeter.greet(name)} Visit number $visits."
+}
+
+/// `main` picks the real implementations.
+pub fn main() needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
+    let visits = record_visit("visits.txt")?
+    provide { Greeter.Friendly } {
+        std.sys.Stdio.write_out("${welcome("ada", visits)}\n")?
+    }
+}
+
+test "visits add up, without touching the disk" {
+    provide { std.sys.MemFs } {
+        assert record_visit("/visits.txt")? == 1
+        assert record_visit("/visits.txt")? == 2
+    }
+}
+
+test "swap the greeter" {
+    provide { Greeter.Formal } {
+        assert welcome("ada", 3) == "Good evening, ada. Visit number 3."
+    }
+}

@@ -1,0 +1,5 @@
+Shape.Circle { radius: 2 } has area 12
+Shape.Rect { width: 4, height: 5 } has area 20
+Shape.Empty has area 0
+largest: 20
+Point { x: 5, y: 9 }

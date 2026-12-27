@@ -1,0 +1,5 @@
+[check] rejected contract_violation_static: this value is always above 100, and the type's `where` rule allows nothing above that: pass a smaller value, or change the rule (refused.sale) at main.blood:8:18 (expr 2)
+ --> main.blood:8:18
+  |
+8 |     discount(80, 250)
+error: 1 definition(s) refused

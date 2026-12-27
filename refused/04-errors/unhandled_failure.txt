@@ -1,0 +1,6 @@
+[check] rejected unhandled_failure: `refused.TooBig` is not handled here — add `refused.TooBig` to this function's `fails { ... }` clause (`fails { refused.TooBig }` where it has none), or handle it with `try { ... } catch { refused.TooBig { .. } => ... }` (refused.double) at main.blood:10:5 (expr 1)
+  --> main.blood:10:5
+   |
+10 |     small(n)? * 2
+  hint: propagate it with `expr?` (adding `fails { refused.TooBig }` to the signature), or handle it here: `try { expr? } catch { refused.TooBig { .. } => ... }` (or `expr ?? fallback` for a default). Inside a `test "..." { ... }` block no `fails` row is needed: a `?` there fails the test with that error
+error: 1 definition(s) refused

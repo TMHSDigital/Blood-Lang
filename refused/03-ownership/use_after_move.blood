@@ -1,0 +1,9 @@
+namespace refused
+
+fn eat(move snacks: Vec<str>) -> u64 { snacks.len() }
+
+pub fn lunch() -> u64 {
+    let snacks: Vec<str> = ["apple", "crisps"]
+    let eaten = eat(move snacks)
+    eaten + snacks.len()
+}

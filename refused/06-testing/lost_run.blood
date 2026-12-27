@@ -1,0 +1,32 @@
+namespace refused
+
+@derive(Copy, Eq, Show)
+pub struct Run { value: u64, count: u64 }
+
+/// The bug: the last run is never pushed.
+pub fn encode(values: Vec<u64>) -> Vec<Run> {
+    let runs: Vec<Run> = []
+    let count: u64 = 0
+    for i in 0..values.len() {
+        count += 1
+        if i + 1 < values.len() && values[i + 1] != values[i] {
+            runs.push(Run { value: values[i], count })
+            count = 0
+        }
+    }
+    runs
+}
+
+pub fn decode(runs: Vec<Run>) -> Vec<u64> {
+    let values: Vec<u64> = []
+    for run in runs {
+        for _ in 0..run.count { values.push(run.value) }
+    }
+    values
+}
+
+test "decoding an encoded list gives it back" (seed: u64, mut t: std.Tape) {
+    let values: Vec<u64> = []
+    for _ in 0..t.pick(20) { values.push(t.pick(3)) }
+    assert decode(encode(values)) == values
+}

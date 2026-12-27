@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.png binary
+refused/**/*.txt linguist-generated
+lessons/**/expected.txt linguist-generated

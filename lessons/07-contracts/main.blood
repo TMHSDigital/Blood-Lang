@@ -1,0 +1,44 @@
+namespace contracts
+
+/// A refined type: a `u64` that is always 100 or less.
+pub type Percent = u64 where self <= 100
+
+/// Callers must pass a real percentage, so there is nothing to check in here.
+pub fn discount(price: u64, off: Percent) -> u64 {
+    price - price * off / 100
+}
+
+/// `Percent.check` turns an unknown number into an `Option`.
+pub fn discount_from_user(price: u64, typed: u64) -> str {
+    match Percent.check(typed) {
+        .Some(off) => "you pay ${discount(price, off)}",
+        .None => "$typed% is not a discount",
+    }
+}
+
+/// `requires` is a rule for the caller. `ensures` is a promise about the result.
+pub fn split_evenly(total: u64, people: u64) -> u64
+    requires people > 0
+    ensures { share => share <= total }
+{
+    total / people
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("${discount_from_user(80, 25)}\n")?
+    std.sys.Stdio.write_out("${discount_from_user(80, 250)}\n")?
+    std.sys.Stdio.write_out("each pays ${split_evenly(90, 4)}\n")?
+}
+
+test "a literal is checked while compiling" {
+    assert discount(80, 25) == 60
+}
+
+test "unknown numbers go through check" {
+    assert discount_from_user(80, 25) == "you pay 60"
+    assert discount_from_user(80, 250) == "250% is not a discount"
+}
+
+test "sharing the bill" {
+    assert split_evenly(90, 4) == 22
+}

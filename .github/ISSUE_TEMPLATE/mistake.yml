@@ -1,0 +1,21 @@
+name: Report a mistake
+description: Something in a lesson is wrong, unclear or does not run
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Which page or file?
+      placeholder: lessons/03-ownership
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What is wrong?
+      description: If something did not run, paste the command and everything it printed.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: What does `blood --version` print?

@@ -1,0 +1,11 @@
+namespace refused
+
+pub struct TooBig { n: u64 }
+
+fn small(n: u64) -> u64 fails { TooBig } {
+    if n > 100 { fail TooBig { n } } else { n }
+}
+
+pub fn double(n: u64) -> u64 {
+    small(n)? * 2
+}

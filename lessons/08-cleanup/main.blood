@@ -1,0 +1,50 @@
+namespace cleanup
+
+/// `fd` is a linear value: the program has to give it up exactly once.
+/// `defer` does that on every way out, including the `?` lines below it.
+pub fn append_line(path: str, line: str) needs { std.sys.Fs } fails { std.sys.IoError } {
+    let fd = std.sys.Fs.open(path, std.sys.OpenHow.Append)?
+    defer std.sys.Fs.close_quiet(move fd)
+    std.sys.Fs.write_all(fd, line)?
+    std.sys.Fs.write_all(fd, "\n")?
+}
+
+@derive(Copy, Eq, Show)
+pub struct Stopped { step: u64 }
+
+/// Records the order of cleanup. `errdefer` runs only when the function fails.
+pub fn steps(mut log: Vec<str>, stop: bool) fails { Stopped } {
+    defer log.push("first in, last out")
+    defer log.push("last in, first out")
+    errdefer log.push("only after a failure")
+    if stop { fail Stopped { step: 1 } }
+}
+
+pub fn main() needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, Stopped } {
+    append_line("journal.txt", "learned about defer")?
+    std.sys.Stdio.write_out(std.sys.Fs.read_text("journal.txt")?)?
+    let log: Vec<str> = []
+    steps(mut log, false)?
+    for entry in log { std.sys.Stdio.write_out("$entry\n")? }
+}
+
+test "lines are appended and the file is closed" {
+    provide { std.sys.MemFs } {
+        append_line("/j.txt", "one")?
+        append_line("/j.txt", "two")?
+        assert std.sys.Fs.read_text("/j.txt")? == "one\ntwo\n"
+    }
+}
+
+test "cleanup runs in reverse" {
+    let log: Vec<str> = []
+    steps(mut log, false)?
+    assert log == ["last in, first out", "first in, last out"]
+}
+
+test "errdefer joins in on failure" {
+    let log: Vec<str> = []
+    let failed = try { steps(mut log, true)?; false } catch { Stopped { .. } => true }
+    assert failed
+    assert log == ["only after a failure", "last in, first out", "first in, last out"]
+}

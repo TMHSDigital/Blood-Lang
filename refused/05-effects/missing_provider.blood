@@ -1,0 +1,9 @@
+namespace refused
+
+pub service Greeter {
+    fn greet(name: str) -> str;
+}
+
+test "nobody provided a greeter" {
+    assert Greeter.greet("ada") == "hello, ada"
+}

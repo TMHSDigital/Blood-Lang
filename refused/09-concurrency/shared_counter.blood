@@ -1,0 +1,12 @@
+namespace refused
+
+pub fn racy() -> u64 needs { std.tasks.Tasks } {
+    let hits: Vec<u64> = []
+    scope {
+        let a = fork { hits.push(1) }
+        let b = fork { hits.push(2) }
+        std.tasks.Task.join_ok(move a)
+        std.tasks.Task.join_ok(move b)
+    }
+    hits.len()
+}

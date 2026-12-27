@@ -1,0 +1,45 @@
+namespace ownership
+
+/// A plain parameter borrows. The caller still owns the list afterwards.
+pub fn total(prices: Vec<u64>) -> u64 {
+    let sum = 0
+    for p in prices { sum += p }
+    sum
+}
+
+/// `mut` borrows with permission to change. The call site says `mut` too.
+pub fn add_fee(mut prices: Vec<u64>, fee: u64) {
+    prices.push(fee)
+}
+
+/// `move` takes ownership. The caller cannot use the list again.
+pub fn into_receipt(move prices: Vec<u64>) -> str {
+    "items: ${prices.len()}, total: ${total(prices)}"
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let prices: Vec<u64> = [5, 7]
+    add_fee(mut prices, 2)
+    let sum = total(prices)
+    let receipt = into_receipt(move prices)
+    std.sys.Stdio.write_out("$sum\n$receipt\n")?
+}
+
+test "borrowing leaves the value with its owner" {
+    let prices: Vec<u64> = [5, 7]
+    assert total(prices) == 12
+    assert prices.len() == 2
+}
+
+test "a mut borrow changes the caller's value" {
+    let prices: Vec<u64> = [5]
+    add_fee(mut prices, 1)
+    assert total(prices) == 6
+}
+
+test "clone when you need two owners" {
+    let prices: Vec<u64> = [5, 7]
+    let kept = prices.clone()
+    assert into_receipt(move prices) == "items: 2, total: 12"
+    assert kept.len() == 2
+}

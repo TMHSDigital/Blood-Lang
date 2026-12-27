@@ -1,0 +1,10 @@
+[access] rejected linear_not_consumed: linear value `fd` must be consumed before scope exit (refused:refused.touch) at main.blood:5:5 (expr 7)
+ --> main.blood:5:5
+  |
+5 |     std.sys.Fs.write_all(fd, "hi")?
+ at main.blood:4:14 (expr 2): `fd` bound here
+ --> main.blood:4:14
+  |
+4 |     let fd = std.sys.Fs.open(path, std.sys.OpenHow.Append)?
+  hint: consume `fd` on every exit path (e.g. `close(move fd)` or return it)
+error: 1 definition(s) refused

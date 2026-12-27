@@ -1,0 +1,26 @@
+namespace testing
+
+@derive(Copy, Eq, Show)
+pub struct Run { value: u64, count: u64 }
+
+/// Run-length encoding: `[7, 7, 7, 2]` becomes `7 three times, 2 once`.
+pub fn encode(values: Vec<u64>) -> Vec<Run> {
+    let runs: Vec<Run> = []
+    for v in values {
+        let n = runs.len()
+        if n > 0 && runs[n - 1].value == v {
+            runs[n - 1].count += 1
+        } else {
+            runs.push(Run { value: v, count: 1 })
+        }
+    }
+    runs
+}
+
+pub fn decode(runs: Vec<Run>) -> Vec<u64> {
+    let values: Vec<u64> = []
+    for run in runs {
+        for _ in 0..run.count { values.push(run.value) }
+    }
+    values
+}

@@ -1,0 +1,26 @@
+namespace testing
+
+test "one example" {
+    let runs = encode([7, 7, 7, 2])
+    assert runs.len() == 2
+    assert runs[0] == Run { value: 7, count: 3 }
+}
+
+/// Draws a short list with few distinct values, so repeats are common.
+priv fn draw_values(mut t: std.Tape) -> Vec<u64> {
+    let values: Vec<u64> = []
+    for _ in 0..t.pick(20) { values.push(t.pick(3)) }
+    values
+}
+
+test "decoding an encoded list gives it back" (seed: u64, mut t: std.Tape) {
+    let values = draw_values(mut t)
+    assert decode(encode(values)) == values
+}
+
+test "neighbouring runs never share a value" (seed: u64, mut t: std.Tape) {
+    let runs = encode(draw_values(mut t))
+    for i in 1..runs.len() {
+        assert runs[i].value != runs[i - 1].value
+    }
+}

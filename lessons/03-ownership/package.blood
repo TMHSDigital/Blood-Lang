@@ -1,0 +1,4 @@
+Package {
+    name: "ownership"
+    entry: "ownership.main"
+}

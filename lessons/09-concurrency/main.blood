@@ -1,0 +1,50 @@
+namespace concurrency
+
+/// Slow on purpose: counts primes below `n` by trial division.
+pub fn count_primes(n: u64) -> u64 {
+    let found = 0
+    for candidate in 2..n {
+        if is_prime(candidate) { found += 1 }
+    }
+    found
+}
+
+priv fn is_prime(n: u64) -> bool {
+    let d: u64 = 2
+    while d * d <= n {
+        if n % d == 0 { return false }
+        d += 1
+    }
+    n >= 2
+}
+
+/// `all` runs both arms and waits for both. No task can outlive the block.
+pub fn both(a: u64, b: u64) -> (u64, u64) needs { std.tasks.Tasks } {
+    all { count_primes(a), count_primes(b) }
+}
+
+/// One task per item, with results in the original order.
+pub fn primes_below(limits: Vec<u64>) -> Vec<u64> needs { std.tasks.Tasks } {
+    std.tasks.par_map(limits, count_primes)
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    provide { std.tasks.PoolTasks } {
+        let counts = primes_below([1_000, 10_000, 100_000])
+        for c in counts { std.sys.Stdio.write_out("$c\n")? }
+        let (small, large) = both(10, 1_000)
+        std.sys.Stdio.write_out("$small and $large\n")?
+    }
+}
+
+test "both arms finish" {
+    provide { std.tasks.Tasks.Deterministic } {
+        assert both(10, 100) == (4, 25)
+    }
+}
+
+test "results keep their order" {
+    provide { std.tasks.Tasks.Deterministic } {
+        assert primes_below([100, 10, 2]) == [25, 4, 0]
+    }
+}

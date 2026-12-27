@@ -1,0 +1,3 @@
+learned about defer
+last in, first out
+first in, last out

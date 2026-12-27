@@ -1,0 +1,61 @@
+namespace shapes
+
+/// A struct groups fields. `Copy` lets small values be copied freely.
+@derive(Copy, Eq, Show)
+pub struct Point { x: i64, y: i64 }
+
+/// An enum is one of several shapes, and each shape carries its own data.
+@derive(Copy, Eq, Show)
+pub enum Shape {
+    Circle { radius: u64 }
+    Rect { width: u64, height: u64 }
+    Empty
+}
+
+/// `match` has to cover every variant. The last expression is the result.
+pub fn area(shape: Shape) -> u64 {
+    match shape {
+        .Circle(r) => 3 * r * r,
+        .Rect { width, height } => width * height,
+        .Empty => 0,
+    }
+}
+
+/// `..p` copies the fields you leave out.
+pub fn shift_right(p: Point, by: i64) -> Point {
+    Point { x: p.x + by, ..p }
+}
+
+/// `Option` stands in for null: a value is `.Some(v)` or `.None`.
+pub fn largest(shapes: Vec<Shape>) -> Option<u64> {
+    let best: Option<u64> = .None
+    for shape in shapes {
+        let a = area(shape)
+        if a > (best ?? 0) { best = .Some(a) }
+    }
+    best
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let shapes: Vec<Shape> = [.Circle(2), .Rect { width: 4, height: 5 }, .Empty]
+    for shape in shapes {
+        std.sys.Stdio.write_out("$shape has area ${area(shape)}\n")?
+    }
+    std.sys.Stdio.write_out("largest: ${largest(shapes) ?? 0}\n")?
+    std.sys.Stdio.write_out("${shift_right(Point { x: 1, y: 9 }, 4)}\n")?
+}
+
+test "every variant has an area" {
+    assert area(.Circle(2)) == 12
+    assert area(.Rect { width: 4, height: 5 }) == 20
+    assert area(.Empty) == 0
+}
+
+test "struct update keeps the other fields" {
+    assert shift_right(Point { x: 1, y: 9 }, 4) == Point { x: 5, y: 9 }
+}
+
+test "an empty list has no largest shape" {
+    assert largest([]) is .None
+    assert largest([.Empty, .Circle(1)]) == .Some(3)
+}

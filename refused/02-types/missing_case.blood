@@ -1,0 +1,10 @@
+namespace refused
+
+pub enum Light { Red, Amber, Green }
+
+pub fn may_go(light: Light) -> bool {
+    match light {
+        .Red => false,
+        .Green => true,
+    }
+}

@@ -1,0 +1,5 @@
+namespace refused
+
+pub fn shout(name: str) {
+    std.sys.Stdio.eprintln("HELLO $name")
+}

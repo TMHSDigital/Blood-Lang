@@ -1,0 +1,6 @@
+namespace refused
+
+pub fn touch(path: str) needs { std.sys.Fs } fails { std.sys.IoError } {
+    let fd = std.sys.Fs.open(path, std.sys.OpenHow.Append)?
+    std.sys.Fs.write_all(fd, "hi")?
+}

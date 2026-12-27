@@ -1,0 +1,6 @@
+[check] rejected service_wiring: this call needs `refused.Greeter`, which the enclosing definition does not hold — write `needs { refused.Greeter }` on it, or provide it at the root (refused.nobody provided a greeter) at main.blood:8:12 (expr 2)
+ --> main.blood:8:12
+  |
+8 |     assert Greeter.greet("ada") == "hello, ada"
+  hint: add `needs { refused.Greeter }` after the return type (`fn f(...) -> R needs { refused.Greeter }`), or at `main` or `test` provide a layer (`provide { MyLayer } { ... }`) or an `extern service` directly
+error: 1 definition(s) refused

@@ -1,0 +1,9 @@
+[access] rejected use_after_move: use of moved value `snacks` (moved at expr 6) — `.clone()` `snacks` before moving it (refused:refused.lunch) at main.blood:8:13 (expr 9)
+ --> main.blood:8:13
+  |
+8 |     eaten + snacks.len()
+ at main.blood:7:26 (expr 6): `snacks` moved here
+ --> main.blood:7:26
+  |
+7 |     let eaten = eat(move snacks)
+error: 1 definition(s) refused

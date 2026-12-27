@@ -1,0 +1,21 @@
+[access] rejected worker_violation: cannot mutate `hits` of type `std.Vec<u64>` in a concurrent task: return the result and update the binding after the task finishes (refused:refused.racy) at main.blood:6:17 (expr 5)
+ --> main.blood:6:17
+  |
+6 |         let a = fork { hits.push(1) }
+ at main.blood:6:17 (expr 5): `a` borrows `hits` here
+ --> main.blood:6:17
+  |
+6 |         let a = fork { hits.push(1) }
+ at main.blood:6:17 (expr 5): borrows `hits` here
+ --> main.blood:6:17
+  |
+6 |         let a = fork { hits.push(1) }
+ at main.blood:7:17 (expr 10): conflicting argument also uses `hits` here
+ --> main.blood:7:17
+  |
+7 |         let b = fork { hits.push(2) }
+ at main.blood:7:17 (expr 10): `b` borrows `hits` here
+ --> main.blood:7:17
+  |
+7 |         let b = fork { hits.push(2) }
+error: 1 definition(s) refused

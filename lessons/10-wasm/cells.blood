@@ -1,0 +1,44 @@
+/// Conway's Game of Life, compiled to WebAssembly and run by the website.
+namespace cells
+
+/// How many of the eight neighbours are alive. The edges wrap around.
+pub fn neighbours(grid: [u8], width: u64, height: u64, x: u64, y: u64) -> u64 {
+    let count = 0
+    for dy in 0..3 {
+        for dx in 0..3 {
+            if dx != 1 || dy != 1 {
+                let nx = (x + width + dx - 1) % width
+                let ny = (y + height + dy - 1) % height
+                if grid[ny * width + nx] != 0 { count += 1 }
+            }
+        }
+    }
+    count
+}
+
+/// Writes the next generation into `next`. A live cell's number is its age.
+pub fn step(grid: [u8], mut next: [u8], width: u64, height: u64) {
+    for y in 0..height {
+        for x in 0..width {
+            let i = y * width + x
+            let age = grid[i]
+            next[i] = match neighbours(grid, width, height, x, y) {
+                2 if age != 0 => older(age),
+                3 => older(age),
+                _ => 0,
+            }
+        }
+    }
+}
+
+priv fn older(age: u8) -> u8 { if age < 255 { age + 1 } else { 255 } }
+
+/// The function JavaScript calls. Each slice arrives as a pointer and a length.
+/// Returns 0 without writing anything if the sizes do not match.
+@export("cells_step")
+pub fn cells_step(grid: [u8], mut next: [u8], width: u32) -> u32 {
+    let w = width.to_u64()
+    if w == 0 || grid.len() != next.len() || grid.len() % w != 0 { return 0 }
+    step(grid, mut next, w, grid.len() / w)
+    1
+}

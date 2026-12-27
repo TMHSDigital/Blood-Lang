@@ -1,0 +1,8 @@
+node_modules/
+_site/
+.blood/
+*.wasm
+*.o
+visits.txt
+journal.txt
+/tally

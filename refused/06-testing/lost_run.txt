@@ -1,0 +1,4 @@
+refused.decoding an encoded list gives it back (depth 0, Direct) vm
+  fail cases=1 seed=0: assertion_failed
+  original: bt1_46_refused.decoding an encoded list gives it back_0_15_0_1_1_1_0_2_2_2_2_1_1_z2_2_1
+  reduced: bt1_46_refused.decoding an encoded list gives it back_0_15_z15

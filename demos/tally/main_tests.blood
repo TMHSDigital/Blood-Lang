@@ -1,0 +1,16 @@
+namespace tally
+
+test "case and punctuation do not matter" {
+    let counts: Map<str, u64> = Map.new()
+    add_words(mut counts, "The cat. the CAT, a dog!")
+    assert report(ranked(counts), 10) == "2\tcat\n2\tthe\n1\ta\n1\tdog\n"
+}
+
+test "the whole program, on files in memory" {
+    provide { std.sys.MemFs, std.sys.Env.Test, std.sys.Stdio.Capture } {
+        std.sys.write_text("/a.txt", "red red blue")?
+        std.sys.Env.Test.push_arg("/a.txt")
+        assert main() == 0
+        assert std.sys.Stdio.Capture.stdout_text()? == "2\tred\n1\tblue\n"
+    }
+}

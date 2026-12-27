@@ -1,0 +1,22 @@
+{
+  "name": "blood-lang-lessons",
+  "private": true,
+  "type": "module",
+  "description": "Checks the lessons and builds the website. The lessons themselves need only Blood.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "check": "node tools/check.mjs",
+    "build": "node site/build.mjs",
+    "check:site": "node tools/check-site.mjs",
+    "serve": "node tools/serve.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/sofia-sans": "6.0.0",
+    "@fontsource-variable/sofia-sans-condensed": "6.0.0",
+    "@fontsource/commit-mono": "6.0.0",
+    "marked": "18.4.4"
+  }
+}

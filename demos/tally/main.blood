@@ -1,0 +1,78 @@
+/// `tally FILE...` counts the words in text files and prints the most common ones.
+namespace tally
+
+@derive(Eq, Show)
+pub struct Count { word: str, times: u64 }
+
+/// Lower-cases the text, splits it on anything that is not a letter or digit,
+/// and adds each word to `counts`.
+pub fn add_words(mut counts: Map<str, u64>, text: str) {
+    let word = ""
+    for c in text.chars() {
+        if is_word_char(c) {
+            word.push_char(lower(c))
+        } else {
+            add_one(mut counts, word)
+            word = ""
+        }
+    }
+    add_one(mut counts, word)
+}
+
+priv fn add_one(mut counts: Map<str, u64>, word: str) {
+    if word.is_empty() { return }
+    let old = counts.lookup(word) ?? 0
+    counts.insert(word.clone(), old + 1)
+}
+
+priv fn is_word_char(c: std.text.Char) -> bool {
+    (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c > 127
+}
+
+priv fn lower(c: std.text.Char) -> std.text.Char {
+    if c >= 'A' && c <= 'Z' { std.text.Char(c + 32) } else { c }
+}
+
+/// Most common first. Ties go in alphabetical order, so the output is stable.
+pub fn ranked(counts: Map<str, u64>) -> Vec<Count> {
+    let rows: Vec<Count> = []
+    for (word, times) in counts.entries() { rows.push(Count { word: word.clone(), times }) }
+    rows.sort_by { a, b =>
+        match b.times.cmp(a.times) {
+            .Equal => a.word.cmp(b.word),
+            other => other,
+        }
+    }
+    rows
+}
+
+pub fn report(rows: Vec<Count>, limit: u64) -> str {
+    let out = ""
+    for i in 0..std.num.min(rows.len(), limit) {
+        out.push("${rows[i].times}\t${rows[i].word}\n")
+    }
+    out
+}
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } {
+    let paths = std.os.args()
+    if paths.is_empty() {
+        std.sys.Stdio.eprintln("usage: tally FILE...")
+        return 2
+    }
+    try {
+        let counts: Map<str, u64> = Map.new()
+        for path in paths { add_words(mut counts, std.sys.Fs.read_text(path)?) }
+        std.sys.Stdio.write_out(report(ranked(counts), 10))?
+        0
+    } catch {
+        std.sys.IoError { path, .. } => {
+            std.sys.Stdio.eprintln("tally: cannot read $path")
+            1
+        },
+        std.Malformed { .. } => {
+            std.sys.Stdio.eprintln("tally: a file is not valid UTF-8")
+            1
+        },
+    }
+}

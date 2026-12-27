@@ -1,0 +1,9 @@
+namespace refused
+
+type Percent = u64 where self <= 100
+
+fn discount(price: u64, off: Percent) -> u64 { price - price * off / 100 }
+
+pub fn sale() -> u64 {
+    discount(80, 250)
+}

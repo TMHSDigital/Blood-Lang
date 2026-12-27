@@ -1,0 +1,4 @@
+Package {
+    name: "errors"
+    entry: "errors.main"
+}

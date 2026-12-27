@@ -1,0 +1,6 @@
+[check] rejected service_wiring: this call needs `std.sys.Stdio`, which the enclosing definition does not hold — write `needs { std.sys.Stdio }` on it, or provide it at the root (refused.shout) at main.blood:4:5 (expr 0)
+ --> main.blood:4:5
+  |
+4 |     std.sys.Stdio.eprintln("HELLO $name")
+  hint: add `needs { std.sys.Stdio }` after the return type (`fn f(...) -> R needs { std.sys.Stdio }`), or at `main` or `test` provide a layer (`provide { MyLayer } { ... }`) or an `extern service` directly
+error: 1 definition(s) refused

@@ -1,0 +1,4 @@
+Package {
+    name: "shapes"
+    entry: "shapes.main"
+}
