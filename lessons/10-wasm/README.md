@@ -1,6 +1,6 @@
 # Into the browser
 
-The same language builds WebAssembly. This lesson is the program behind the microscope on the [home page](https://tmhsdigital.github.io/Blood-Lang/): Conway's Game of Life.
+The same language builds WebAssembly. This lesson is the program behind the grid on the [home page](https://tmhsdigital.github.io/Blood-Lang/): Conway's Game of Life.
 
 A live cell with two or three live neighbours survives. An empty spot with exactly three comes alive. Everything else is empty next time round.
 

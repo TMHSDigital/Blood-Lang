@@ -84,8 +84,8 @@ function page(path, { title, description, body, current = "" }) {
 <meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="${base}favicon.svg" type="image/svg+xml">
-<link rel="preload" href="${base}fonts/sofia-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="${base}fonts/sofia-sans-condensed.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${base}fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${base}fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${base}style.css">
 <script type="module" src="${base}site.js"></script>
 </head>
@@ -114,7 +114,7 @@ ${body(base)}
   writeFileSync(file, html);
 }
 
-// The module behind the microscope on the home page.
+// The module behind the Game of Life on the home page.
 const wasm = join(out, "cells.wasm");
 execFileSync("blood", ["build", "cells", "--target", "wasm32-unknown-unknown", "--emit", "cdylib", "--opt", "z", "-o", wasm], {
   cwd: root,
@@ -122,12 +122,26 @@ execFileSync("blood", ["build", "cells", "--target", "wasm32-unknown-unknown", "
 });
 const wasmSize = `${(statSync(wasm).size / 1000).toFixed(1)} KB`;
 
-const tube = (l, base) => `<li style="--cap:${l.cap}" data-lesson="${l.slug}">
-  <a href="${base}lessons/${l.slug}/">
-    <span class="tube" aria-hidden="true"><span class="fill"></span></span>
-    <span class="label"><b>${l.number}</b> <span>${l.short}</span></span>
-  </a>
-</li>`;
+const row = (l, base) => `<li data-lesson="${l.slug}"><a href="${base}lessons/${l.slug}/"><span class="n">${l.number}</span><b>${escape(l.title)}</b><span class="learn">${escape(l.learn)}</span><span class="state" aria-hidden="true">Finished</span></a></li>`;
+
+// The signature at the top of the home page comes from lesson 5, so it is checked like the rest.
+const signature = read("lessons/05-effects/main.blood").match(/pub fn record_visit.*(?= \{\n)/)[0];
+const parts = [
+  ["owns", "path: str", "Borrowed. The function can read the path. It cannot change or keep it.", 3],
+  ["", "-> u64", "The answer: a whole number that is never negative.", 2],
+  ["needs", "needs { std.sys.Fs }", "It may use files. It cannot open a connection or read the clock.", 5],
+  ["fails", "fails { std.sys.IoError, std.Malformed }", "Two things can go wrong, and the caller has to deal with both.", 4],
+];
+const anatomy = (base, linked = true) => {
+  let code = escape(signature);
+  for (const [kind, text] of parts) {
+    if (!code.includes(escape(text))) throw new Error(`The home page explains "${text}", which record_visit no longer has`);
+    code = code.replace(escape(text), `<span class="part ${kind}">${escape(text)}</span>`);
+  }
+  code = code.replace(' <span class="part needs">', '\n    <span class="part needs">').replace(' <span class="part fails">', '\n    <span class="part fails">');
+  const notes = parts.map(([kind, text, note, n]) => `<div><dt class="${kind}">${escape(text.replace(/ \{.*/, ""))}</dt><dd>${note}${linked ? `<br><a href="${base}lessons/${list[n - 1].slug}/">Lesson ${n}</a>` : ""}</dd></div>`);
+  return `<div class="anatomy"><pre><code>${code}</code></pre><dl class="notes">${notes.join("")}</dl></div>`;
+};
 
 const stepSource = read("lessons/10-wasm/cells.blood").match(/\/\/\/ Writes the next[\s\S]*?\n}\n/)[0].trimEnd();
 const sample = refused.find((r) => r.id === "use_after_move");
@@ -138,39 +152,42 @@ page("index.html", {
   title: "Blood-Lang: learn the Blood programming language",
   description: "Ten short, tested lessons in Blood, the new systems language from Anomaly. Unofficial and free.",
   body: (base) => `<section class="hero">
-  <h1>Learn Blood, one sample at a time.</h1>
+  <h1>Learn Blood, a language that says what it does</h1>
   <div class="intro">
-    <p>Blood is a new systems language from Anomaly, the team behind OpenCode. These are ten short lessons in it. Every example has been compiled and run, and every error message is one the compiler really gave.</p>
+    <p>Blood is a new systems language from Anomaly, the team behind OpenCode. A function has to state what it touches and how it can fail. These ten short lessons teach you to read and write it, and every example is compiled and tested.</p>
     <p class="actions"><a class="button" href="${base}lessons/${list[0].slug}/" id="start">Start lesson 1</a> <a href="${base}setup/">Set up Blood first</a></p>
   </div>
 </section>
-<section class="rack-section" id="lessons" aria-labelledby="rack-title">
-  <h2 id="rack-title" class="visually-hidden">Lessons</h2>
-  <ol class="rack">
-${list.map((l) => tube(l, base)).join("\n")}
+${anatomy(base)}
+<section class="block" id="lessons">
+  <h2>Ten lessons</h2>
+  <ol class="lessons">
+${list.map((l) => row(l, base)).join("\n")}
   </ol>
-  <p class="note" id="progress">Finish a lesson and its tube fills up. Progress is kept in this browser only.</p>
+  <p class="note" id="progress">Mark lessons as finished and this list keeps track, in this browser only.</p>
 </section>
-<section class="scope">
-  <div class="eyepiece"><canvas id="cells" width="576" height="576" role="img" aria-label="A round view of red cells living and dying by the rules of Conway's Game of Life"></canvas></div>
-  <div class="scope-text">
-    <h2>This is Blood, running in your browser</h2>
-    <p>Conway's Game of Life, compiled from lesson 10 to a ${wasmSize} WebAssembly file. Draw on the slide to add cells. Bright cells are new and dark ones have survived a while.</p>
-    <p class="actions" id="controls" hidden><button class="button" type="button" id="toggle">Pause</button> <button class="button quiet" type="button" id="reseed">New sample</button></p>
-    <p id="scope-status" role="status"></p>
-    ${codeBlock(stepSource, "blood")}
-    <p><a href="${base}lessons/10-wasm/">Read lesson 10</a></p>
-  </div>
-</section>
-<section class="split">
+<section class="block split">
   <div>
-    <h2>Half of learning Blood is learning what it refuses</h2>
-    <p>The compiler turns down programs that other languages would happily run into a wall. So each lesson comes with one that does not work, and what Blood says about it.</p>
-    <p><a href="${base}refused/">See all ${refused.length} refused programs</a></p>
+    <h2>See what the compiler turns down</h2>
+    <p>Most lessons come with a program that looks fine and is not, next to exactly what Blood says about it. Reading those messages early makes your own first errors much easier.</p>
+    <p><a href="${base}refused/">See all ${refused.length} programs</a></p>
   </div>
   <div>
     ${codeBlock(program(sample), "blood")}
     ${codeBlock(message(sample), "text")}
+  </div>
+</section>
+<section class="block life">
+  <h2>Blood, running in this page</h2>
+  <canvas id="cells" width="128" height="48" role="img" aria-label="Conway's Game of Life on a wide grid"></canvas>
+  <div class="row">
+    <div>
+      <p>This is Conway's Game of Life, built from lesson 10 into a ${wasmSize} WebAssembly file. Draw on the grid to add to it.</p>
+      <p class="actions" id="controls" hidden><button class="button" type="button" id="toggle">Pause</button> <button class="button quiet" type="button" id="reseed">Start over</button></p>
+      <p id="life-status" role="status"></p>
+      <p><a href="${base}lessons/10-wasm/">Read lesson 10</a></p>
+    </div>
+    ${codeBlock(stepSource, "blood")}
   </div>
 </section>`,
 });
@@ -183,9 +200,8 @@ for (const [i, l] of list.entries()) {
     title: `${l.title} | Blood-Lang lesson ${l.number}`,
     description: l.summary.replaceAll("`", ""),
     current: "lessons",
-    body: (base) => `<article class="lesson" style="--cap:${l.cap}" data-lesson="${l.slug}">
+    body: (base) => `<article class="lesson" data-lesson="${l.slug}">
   <header>
-    <span class="tube flat" aria-hidden="true"><span class="fill"></span></span>
     <p class="count">Lesson ${l.number} of ${list.length}</p>
     <h1>${escape(l.title)}</h1>
     <p class="lede">${md.parseInline(l.summary)}</p>
@@ -204,7 +220,7 @@ ${md.parse(rest)}
   <div class="done"><button class="button" type="button" id="done" aria-pressed="false" hidden>Mark as finished</button></div>
   <nav class="pager" aria-label="Lessons">
     ${prev ? `<a rel="prev" href="${base}lessons/${prev.slug}/"><small>Previous</small>${escape(prev.title)}</a>` : "<span></span>"}
-    ${next ? `<a rel="next" href="${base}lessons/${next.slug}/"><small>Next</small>${escape(next.title)}</a>` : `<a rel="next" href="${base}"><small>That was the last one</small>Back to the rack</a>`}
+    ${next ? `<a rel="next" href="${base}lessons/${next.slug}/"><small>Next</small>${escape(next.title)}</a>` : `<a rel="next" href="${base}"><small>That was the last one</small>All lessons</a>`}
   </nav>
 </article>`,
   });
@@ -241,16 +257,20 @@ page("setup/index.html", {
 page("404.html", {
   title: "Page not found | Blood-Lang",
   description: "That page is not here.",
-  body: (base) => `<div class="plain-page"><h1>No sample with that label</h1><p class="lede">The page may have moved. <a href="${base}">Go back to the rack</a>.</p></div>`,
+  body: (base) => `<div class="plain-page"><h1>Page not found</h1><p class="lede">The page may have moved. <a href="${base}">Go to the lessons</a>.</p></div>`,
 });
 
 const fonts = {
-  "sofia-sans": "@fontsource-variable/sofia-sans/files/sofia-sans-latin-wght-normal.woff2",
-  "sofia-sans-condensed": "@fontsource-variable/sofia-sans-condensed/files/sofia-sans-condensed-latin-wght-normal.woff2",
-  "commit-mono": "@fontsource/commit-mono/files/commit-mono-latin-400-normal.woff2",
+  geist: "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2",
+  "geist-mono": "@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2",
 };
 for (const [name, from] of Object.entries(fonts)) cpSync(join(root, "node_modules", from), join(out, "fonts", `${name}.woff2`));
 cpSync(join(root, "site/static"), out, { recursive: true });
+
+// Not linked from anywhere: the source of the README banner and the social card. See CONTRIBUTING.md.
+if (process.argv.includes("--banner")) {
+  writeFileSync(join(out, "banner.html"), read("site/banner.html").replace("{{signature}}", anatomy("", false)));
+}
 
 const urls = ["", ...list.map((l) => `lessons/${l.slug}/`), "refused/", "setup/"];
 writeFileSync(

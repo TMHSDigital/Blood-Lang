@@ -11,7 +11,7 @@ Found something wrong or unclear? [Open an issue](https://github.com/TMHSDigital
 ## Adding a lesson
 
 1. Create `lessons/NN-name/` with `package.blood`, the program, its tests and a `README.md`. The README starts with a `#` title and a one-paragraph summary.
-2. Add its title, short name and cap colour to `site/lessons.mjs`.
+2. Add its title and a one-line description to `site/lessons.mjs`.
 3. Add a program that Blood refuses to `refused/NN-name/`, if the topic has a good one.
 4. Run `node tools/check.mjs --update`, then `npm run build`.
 
@@ -21,6 +21,10 @@ Found something wrong or unclear? [Open an issue](https://github.com/TMHSDigital
 2. Run `blood toolchain install X.Y.Z`, then `npm run check`.
 3. Fix what broke. `blood guide upgrading` lists what changed.
 4. Run `node tools/check.mjs --update` and read the diff. The compiler's wording often changes.
+
+## The banner images
+
+`node site/build.mjs --banner` also writes `_site/banner.html`. Run `npm run serve`, open it at 1280 by 600 in light and dark for `.github/assets/`, and `banner.html#social` at 1280 by 640 for `site/static/social.png`.
 
 ## Writing
 

@@ -1,11 +1,11 @@
 <div align="center">
 
-<a href="https://tmhsdigital.github.io/Blood-Lang/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.png"><img src=".github/assets/banner-light.png" alt="Learn Blood: ten short lessons, drawn as a rack of ten blood collection tubes, each with a different coloured cap. The first four are full." width="100%"></picture></a>
+<a href="https://tmhsdigital.github.io/Blood-Lang/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.png"><img src=".github/assets/banner-light.png" alt="Learn Blood. Below the title, one function signature is taken apart: what it borrows, what it returns, what it needs and how it fails." width="100%"></picture></a>
 
 [![Checks](https://github.com/TMHSDigital/Blood-Lang/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/TMHSDigital/Blood-Lang/actions/workflows/ci.yml)
 [![Site](https://github.com/TMHSDigital/Blood-Lang/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/TMHSDigital/Blood-Lang/actions/workflows/pages.yml)
-[![Blood 0.0.25](https://img.shields.io/badge/Blood-0.0.25-8f1420?labelColor=15262e)](workspace.blood)
-[![License: MIT](https://img.shields.io/badge/license-MIT-48606b?labelColor=15262e)](LICENSE)
+[![Blood 0.0.25](https://img.shields.io/badge/Blood-0.0.25-1559b7?labelColor=2c2e31)](workspace.blood)
+[![License: MIT](https://img.shields.io/badge/license-MIT-6b6e73?labelColor=2c2e31)](LICENSE)
 
 **[Read it on the website](https://tmhsdigital.github.io/Blood-Lang/)** &nbsp;|&nbsp; [Lessons](#lessons) &nbsp;|&nbsp; [Quick start](#quick-start) &nbsp;|&nbsp; [What Blood refuses](#what-blood-refuses) &nbsp;|&nbsp; [How it is checked](#how-it-is-checked)
 

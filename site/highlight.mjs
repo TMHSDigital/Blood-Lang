@@ -4,21 +4,26 @@ export const escape = (s) =>
 
 const KEYWORDS = new Set(
   ("pub priv fn let const struct enum type where match if else for in while loop break continue return test assert " +
-    "namespace service layer mut move is all race fork scope true false self").split(" "),
+    "namespace service layer is all race fork scope true false self").split(" "),
 );
-const EFFECTS = new Set("needs fails fail provide try catch defer errdefer requires ensures".split(" "));
+// These match the colours of the signature on the home page.
+const EFFECTS = new Set(["needs", "provide"]);
+const FAILURES = new Set(["fails", "fail", "try", "catch"]);
+const OWNERSHIP = new Set(["mut", "move"]);
+for (const word of ["defer", "errdefer", "requires", "ensures"]) KEYWORDS.add(word);
 
 const TOKEN =
-  /(\/\/[^\n]*)|("(?:\\.|\$\{(?:[^{}"]|"[^"]*")*\}|[^"\\])*")|('(?:\\.|[^'\\])')|(@\w+)|\b(\d[\d_]*)\b|([A-Za-z_]\w*)|([\s\S])/g;
+  /(\/\/[^\n]*)|("(?:\\.|\$\{(?:[^{}"]|"[^"]*")*\}|[^"\\])*")|('(?:\\.|[^'\\])')|(@\w+)|\b\d[\d_]*\b|([A-Za-z_]\w*)|([\s\S])/g;
 
 export function highlight(code) {
   let out = "";
-  for (const [text, comment, string, char, attr, number, word] of code.matchAll(TOKEN)) {
+  for (const [text, comment, string, char, attr, word] of code.matchAll(TOKEN)) {
     const html = escape(text);
-    const kind = comment ? "c" : string || char ? "s" : attr ? "a" : number ? "n"
+    const kind = comment ? "c" : string || char ? "s" : attr ? "a"
       : word && EFFECTS.has(word) ? "e"
+      : word && FAILURES.has(word) ? "f"
+      : word && OWNERSHIP.has(word) ? "o"
       : word && KEYWORDS.has(word) ? "k"
-      : word && /^[A-Z]/.test(word) ? "t"
       : "";
     out += kind ? `<span class="${kind}">${html}</span>` : html;
   }

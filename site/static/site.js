@@ -49,18 +49,18 @@ if (done) {
   });
 }
 
-const rack = document.querySelectorAll(".rack li");
-if (rack.length && finished.size) {
-  const count = [...rack].filter((li) => li.classList.contains("finished")).length;
-  for (const li of document.querySelectorAll(".rack .finished .label")) {
+const rows = document.querySelectorAll(".lessons li");
+if (rows.length && finished.size) {
+  const count = [...rows].filter((li) => li.classList.contains("finished")).length;
+  for (const li of document.querySelectorAll(".lessons .finished b")) {
     li.insertAdjacentHTML("beforeend", '<span class="visually-hidden">, finished</span>');
   }
-  const next = [...rack].findIndex((li) => !li.classList.contains("finished"));
+  const next = [...rows].findIndex((li) => !li.classList.contains("finished"));
   document.getElementById("progress").textContent =
-    count === rack.length ? "All ten finished." : `${count} of ${rack.length} finished. Progress is kept in this browser only.`;
+    count === rows.length ? "All ten finished." : `${count} of ${rows.length} finished. Progress is kept in this browser only.`;
   if (next > 0) {
     const start = document.getElementById("start");
-    start.href = rack[next].querySelector("a").href;
+    start.href = rows[next].querySelector("a").href;
     start.textContent = `Go to lesson ${next + 1}`;
   }
 }

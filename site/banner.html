@@ -1,17 +1,11 @@
 <!doctype html>
-<!-- The source of the README banner and the social card. Copy it and lessons.mjs into _site/, serve that, and take a screenshot. -->
-<html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<html lang="en"><head><meta charset="utf-8"><title>Banner</title><link rel="stylesheet" href="style.css">
 <style>
-body { width: 1280px; height: var(--h, 600px); overflow: hidden; padding: 46px 70px 0; }
-h1 { font-size: 108px; } p { font-size: 27px; margin: 14px 0 44px; color: var(--muted); max-width: none; }
-.rack .fill { transition: none; }
-body.social { --h: 640px; } body.social h1 { font-size: 132px; } body.social p { font-size: 31px; margin-bottom: 60px; }
+body { width: 1280px; padding: 40px 64px 0; }
+h1 { font-size: 84px; } p { font-size: 25px; margin: 12px 0 30px; color: var(--muted); }
+.anatomy pre { font-size: 25px; padding: 30px 36px; } .notes { padding: 26px 36px 30px; } .notes dd { font-size: 18px; } .notes dt { font-size: 18px; }
+body.social { padding-top: 72px; } body.social p { margin-bottom: 52px; }
 </style></head>
-<body><h1>Learn Blood</h1><p>Ten short lessons in the new systems language. Every example compiled and tested.</p>
-<ol class="rack"></ol>
-<script type="module">
-import { lessons } from "./lessons.mjs";
-document.body.className = location.hash.slice(1);
-document.querySelector(".rack").innerHTML = Object.values(lessons).map((l, i) =>
-  `<li class="${i < 4 ? "finished" : ""}" style="--cap:${l.cap}"><a><span class="tube"><span class="fill"></span></span><span class="label"><b>${i + 1}</b> <span>${l.short}</span></span></a></li>`).join("");
-</script></body></html>
+<body><h1>Learn Blood</h1><p>Ten short lessons in a language that says what it does. Every example compiled and tested.</p>
+{{signature}}
+<script>document.body.className = location.hash.slice(1);</script></body></html>
