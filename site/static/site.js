@@ -49,7 +49,7 @@ if (done) {
   });
 }
 
-const rows = document.querySelectorAll(".lessons li");
+const rows = document.querySelectorAll(".lessons li[data-lesson]");
 if (rows.length && finished.size) {
   const count = [...rows].filter((li) => li.classList.contains("finished")).length;
   for (const li of document.querySelectorAll(".lessons .finished b")) {

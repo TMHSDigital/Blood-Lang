@@ -1,4 +1,4 @@
-// What the website says about each lesson, in order.
+// What the website says about each lesson and demo, in order.
 export const lessons = {
   "01-hello": { title: "Hello, Blood", learn: "Functions, text, tests, and why main says it needs Stdio" },
   "02-types": { title: "Structs, enums and match", learn: "Describing data, covering every case, life without null" },
@@ -10,4 +10,10 @@ export const lessons = {
   "08-cleanup": { title: "Cleaning up", learn: "defer, errdefer, and files you cannot forget to close" },
   "09-concurrency": { title: "Doing things at once", learn: "Tasks that always finish, and data races that do not compile" },
   "10-wasm": { title: "Into the browser", learn: "A tiny WebAssembly module, called from plain JavaScript" },
+};
+
+export const demos = {
+  tally: "Counts the words in text files. A whole program in one file",
+  todo: "A to-do list that saves to JSON and looks after your file",
+  links: "A small web service, with its router and client written for you",
 };

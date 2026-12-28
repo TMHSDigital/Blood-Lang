@@ -1,0 +1,44 @@
+namespace testing_answers
+
+@derive(Copy, Eq, Show)
+pub struct Run { value: u64, count: u64 }
+
+/// The fix: a run ends when the next value differs, or when there is no next value.
+pub fn encode(values: Vec<u64>) -> Vec<Run> {
+    let runs: Vec<Run> = []
+    let count: u64 = 0
+    for i in 0..values.len() {
+        count += 1
+        if i + 1 == values.len() || values[i + 1] != values[i] {
+            runs.push(Run { value: values[i], count })
+            count = 0
+        }
+    }
+    runs
+}
+
+pub fn decode(runs: Vec<Run>) -> Vec<u64> {
+    let values: Vec<u64> = []
+    for run in runs {
+        for _ in 0..run.count { values.push(run.value) }
+    }
+    values
+}
+
+priv fn draw_values(mut t: std.Tape) -> Vec<u64> {
+    let values: Vec<u64> = []
+    for _ in 0..t.pick(20) { values.push(t.pick(3)) }
+    values
+}
+
+test "decoding an encoded list gives it back" (seed: u64, mut t: std.Tape) {
+    let values = draw_values(mut t)
+    assert decode(encode(values)) == values
+}
+
+test "the counts add up to the length" (seed: u64, mut t: std.Tape) {
+    let values = draw_values(mut t)
+    let sum: u64 = 0
+    for run in encode(values) { sum += run.count }
+    assert sum == values.len()
+}

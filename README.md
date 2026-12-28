@@ -55,7 +55,15 @@ test "visits add up, without touching the disk" {
 | 9 | [Doing things at once](lessons/09-concurrency) | Tasks that always finish, and data races that do not compile |
 | 10 | [Into the browser](lessons/10-wasm) | A 2.7 KB WebAssembly module, called from plain JavaScript |
 
-Then read [`demos/tally`](demos/tally), a complete command-line program in one file.
+Every lesson ends with exercises. Tested answers are in [`solutions/`](solutions), and folded away on the website.
+
+## Demos
+
+| Demo | What it is | What it shows |
+| :--- | :--- | :--- |
+| [tally](demos/tally) | Counts the words in text files | A whole program in one file, tested on files in memory |
+| [todo](demos/todo) | A to-do list that saves to JSON | Capabilities, derived JSON, and never damaging the user's file |
+| [links](demos/links) | A small web service | One `service` that becomes a router, a client and a test double |
 
 ## Quick start
 
@@ -98,10 +106,10 @@ pub fn lunch() -> u64 {
 
 Tutorials for a young language go stale fast. This one is tested against the real compiler on every push:
 
-- Every lesson compiles, passes its tests and lints clean.
-- Every program prints exactly what its `expected.txt` says.
+- Every lesson, answer and demo compiles, passes its tests and lints clean.
+- Every lesson program prints exactly what its `expected.txt` says.
 - Every program in `refused/` is still refused, in the same words.
-- Every Blood snippet and compiler message in a lesson exists in one of those checked files.
+- Every Blood snippet and compiler message in a lesson or demo exists in one of those checked files.
 
 A [weekly job](.github/workflows/next.yml) runs the lessons on the newest Blood release, so a breaking change shows up as a failed run and not as a confused reader.
 
@@ -119,6 +127,7 @@ npm run serve        # http://127.0.0.1:8080
 
 ```text
 lessons/    ten lessons: a README, the program, its tests, its output
+solutions/  tested answers to the exercises
 refused/    programs that must not compile (or whose test must fail)
 demos/      larger programs
 docs/       setup guide

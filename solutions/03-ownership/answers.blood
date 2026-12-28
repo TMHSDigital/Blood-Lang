@@ -1,0 +1,43 @@
+namespace ownership_answers
+
+/// First fix: `first` is a copy of its own, so nothing points into the list.
+pub fn with_a_clone() -> str {
+    let names: Vec<str> = ["ada", "grace"]
+    let first = names[0].clone()
+    names.push("edsger")
+    "$first came first of ${names.len()}"
+}
+
+/// Second fix: finish changing the list before looking into it. This one copies nothing.
+pub fn in_another_order() -> str {
+    let names: Vec<str> = ["ada", "grace"]
+    names.push("edsger")
+    let first = names[0]
+    "$first came first of ${names.len()}"
+}
+
+/// `mut` is enough here. The caller keeps the list, with one price fewer.
+/// `remove` fails when there is nothing at `at`, which is how an empty list ends up as `.None`.
+pub fn take_cheapest(mut prices: Vec<u64>) -> Option<u64> {
+    let at: u64 = 0
+    for i in 1..prices.len() {
+        if prices[i] < prices[at] { at = i }
+    }
+    try { .Some(prices.remove(at)?) } catch { std.NotFound { .. } => .None }
+}
+
+test "both fixes give the same answer" {
+    assert with_a_clone() == "ada came first of 3"
+    assert in_another_order() == with_a_clone()
+}
+
+test "the cheapest price leaves the list" {
+    let prices: Vec<u64> = [7, 3, 9]
+    assert take_cheapest(mut prices) == .Some(3)
+    assert prices == [7, 9]
+}
+
+test "there is no cheapest price in an empty list" {
+    let prices: Vec<u64> = []
+    assert take_cheapest(mut prices) is .None
+}

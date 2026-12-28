@@ -1,0 +1,31 @@
+namespace links
+
+priv fn blood_site() -> Link { Link { name: "blood", url: "https://blood-lang.org" } }
+
+/// `Loopback` hands each request straight to the app: real routing, real JSON, no socket.
+test "a link can be added and read back" {
+    provide { Links.Memory, Links.Http.App, http.Call.Loopback } {
+        let api = Links.Http.Client { base: "http://local" }
+        assert api.add(blood_site())? == blood_site()
+        assert api.get("blood")? == blood_site()
+        assert api.list()? == [blood_site()]
+    }
+}
+
+/// `http.call` sends a raw request: method, path, extra headers, body.
+test "problems become status codes" {
+    provide { Links.Memory, Links.Http.App, http.Call.Loopback } {
+        let good = std.json.encode(blood_site())
+        assert http.call(.Post, "/links", "", good).status == 201
+        assert http.call(.Post, "/links", "", good).status == 409
+        assert http.call(.Post, "/links", "", "{}").status == 422
+        assert http.call(.Get, "/links/nowhere").status == 404
+    }
+}
+
+test "names and addresses are checked" {
+    check(blood_site())?
+    let bad_name = try { check(Link { name: "Not OK", url: "https://a.b" })?; false } catch { e => e == Rejected.BadName }
+    let bad_url = try { check(Link { name: "ok", url: "javascript:alert(1)" })?; false } catch { e => e == Rejected.BadUrl }
+    assert bad_name && bad_url
+}

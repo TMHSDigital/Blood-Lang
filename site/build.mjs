@@ -3,9 +3,9 @@ import { execFileSync } from "node:child_process";
 import { cpSync, mkdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { Marked } from "marked";
-import { fences, projects, read, refusals, root, toolchain } from "../tools/lib.mjs";
+import { answers, fences, projects, read, refusals, root, toolchain } from "../tools/lib.mjs";
 import { escape, highlight } from "./highlight.mjs";
-import { lessons } from "./lessons.mjs";
+import { demos, lessons } from "./lessons.mjs";
 
 const REPO = "https://github.com/TMHSDigital/Blood-Lang";
 const SITE = "https://tmhsdigital.github.io/Blood-Lang/";
@@ -24,6 +24,12 @@ const list = projects()
     if (title !== lessons[p.slug].title) throw new Error(`${p.slug}: titles differ`);
     return { ...p, ...lessons[p.slug], number: i + 1, markdown, summary };
   });
+const demoList = Object.entries(demos).map(([name, learn]) => {
+  const demo = projects().find((p) => p.group === "demos" && p.slug === name);
+  if (!demo) throw new Error(`There is no demos/${name}`);
+  const [, title, summary, rest] = read(demo.dir, "README.md").match(/^# (.+)\n\n(.+)\n([\s\S]*)$/);
+  return { ...demo, learn, title, summary, rest };
+});
 const refused = refusals();
 
 const slug = (text) => text.toLowerCase().replace(/<[^>]+>|&\w+;/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -65,7 +71,7 @@ function page(path, { title, description, body, current = "" }) {
   // GitHub Pages serves 404.html at any depth, so that page needs absolute links.
   const base = path === "404.html" ? SITE : up;
   const canonical = SITE + path.replace(/index\.html$/, "");
-  const nav = [["lessons", `${base}#lessons`, "Lessons"], ["refused", `${base}refused/`, "Refused"], ["setup", `${base}setup/`, "Set up"]]
+  const nav = [["lessons", `${base}#lessons`, "Lessons"], ["demos", `${base}#demos`, "Demos"], ["refused", `${base}refused/`, "Refused"], ["setup", `${base}setup/`, "Set up"]]
     .map(([id, href, text]) => `<a href="${href}"${id === current ? ' aria-current="page"' : ""}>${text}</a>`)
     .join("\n    ");
   const html = `<!doctype html>
@@ -166,6 +172,12 @@ ${list.map((l) => row(l, base)).join("\n")}
   </ol>
   <p class="note" id="progress">Mark lessons as finished and this list keeps track, in this browser only.</p>
 </section>
+<section class="block" id="demos">
+  <h2>Then read whole programs</h2>
+  <ul class="lessons demos">
+${demoList.map((d) => `<li><a href="${base}demos/${d.slug}/"><b>${d.title}</b><span class="learn">${escape(d.learn)}</span></a></li>`).join("\n")}
+  </ul>
+</section>
 <section class="block split">
   <div>
     <h2>See what the compiler turns down</h2>
@@ -214,6 +226,7 @@ for (const [i, l] of list.entries()) {
   </aside>
   <div class="prose">
 ${md.parse(rest)}
+    <details class="answers"><summary>Show one way to do these</summary>${codeBlock(answers(l.slug).replace(/^namespace \w+\n\n/, "").trimEnd(), "blood")}</details>
     <h2 id="full-program">The full program</h2>
     ${l.files.map((f) => `<details><summary>${f}</summary>${codeBlock(read(l.dir, f).trimEnd(), "blood")}</details>`).join("\n    ")}
   </div>
@@ -222,6 +235,23 @@ ${md.parse(rest)}
     ${prev ? `<a rel="prev" href="${base}lessons/${prev.slug}/"><small>Previous</small>${escape(prev.title)}</a>` : "<span></span>"}
     ${next ? `<a rel="next" href="${base}lessons/${next.slug}/"><small>Next</small>${escape(next.title)}</a>` : `<a rel="next" href="${base}"><small>That was the last one</small>All lessons</a>`}
   </nav>
+</article>`,
+  });
+}
+
+for (const d of demoList) {
+  page(`demos/${d.slug}/index.html`, {
+    title: `${d.title}, a program in Blood | Blood-Lang`,
+    description: d.summary.replaceAll("`", ""),
+    current: "demos",
+    body: (base) => `<article class="plain-page prose">
+  <h1>${escape(d.title)}</h1>
+  <p class="lede">${md.parseInline(d.summary)}</p>
+${md.parse(d.rest)}
+  <h2 id="full-program">The full program</h2>
+  ${d.files.map((f) => `<details><summary>${f}</summary>${codeBlock(read(d.dir, f).trimEnd(), "blood")}</details>`).join("\n  ")}
+  <p><a href="${REPO}/tree/main/${d.dir}">Files on GitHub</a></p>
+  <p>Other demos: ${demoList.filter((o) => o !== d).map((o) => `<a href="${base}demos/${o.slug}/">${o.title}</a>`).join(", ")}</p>
 </article>`,
   });
 }
@@ -272,7 +302,7 @@ if (process.argv.includes("--banner")) {
   writeFileSync(join(out, "banner.html"), read("site/banner.html").replace("{{signature}}", anatomy("", false)));
 }
 
-const urls = ["", ...list.map((l) => `lessons/${l.slug}/`), "refused/", "setup/"];
+const urls = ["", ...list.map((l) => `lessons/${l.slug}/`), ...demoList.map((d) => `demos/${d.slug}/`), "refused/", "setup/"];
 writeFileSync(
   join(out, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${SITE}${u}</loc></url>`).join("\n")}\n</urlset>\n`,

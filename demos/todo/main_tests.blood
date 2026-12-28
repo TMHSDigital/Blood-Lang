@@ -1,0 +1,52 @@
+namespace todo
+
+test "words become commands" {
+    assert parse([])? == Command.List
+    assert parse(["add", "buy", "milk"])? == Command.Add { text: "buy milk" }
+    assert parse(["done", "2"])? == Command.Done { number: 2 }
+}
+
+test "anything else is a usage problem" {
+    let cases: Vec<Vec<str>> = [["add"], ["done"], ["done", "two"], ["dance"], ["list", "all"]]
+    for words in cases {
+        let refused = try { parse(words)?; false } catch { p => p == Problem.Usage }
+        assert refused
+    }
+}
+
+test "the list survives a save and a load" (seed: u64, mut t: std.Tape) {
+    provide { std.sys.MemFs } {
+        let tasks: Vec<Task> = []
+        for i in 0..t.pick(6) {
+            tasks.push(Task { text: "task \"$i\"\n", done: t.pick(2) == 1 })
+        }
+        save(tasks)?
+        assert load()? == tasks
+    }
+}
+
+test "add, finish, and list" {
+    provide { std.sys.MemFs, std.sys.Stdio.Capture } {
+        assert run(["add", "write", "a", "demo"]) == 0
+        assert run(["add", "ship it"]) == 0
+        assert run(["done", "1"]) == 0
+        let out = std.sys.Stdio.Capture.stdout_text()?
+        assert out.ends_with("1. [x] write a demo\n2. [ ] ship it\n")
+    }
+}
+
+test "a mistake changes nothing" {
+    provide { std.sys.MemFs, std.sys.Stdio.Capture } {
+        assert run(["add", "one"]) == 0
+        assert run(["done", "7"]) == 1
+        assert load()? == [Task { text: "one", done: false }]
+    }
+}
+
+test "a damaged file is reported, not overwritten" {
+    provide { std.sys.MemFs, std.sys.Stdio.Capture } {
+        std.sys.write_text(FILE, "not json")?
+        assert run(["add", "one"]) == 1
+        assert std.sys.Fs.read_text(FILE)? == "not json"
+    }
+}

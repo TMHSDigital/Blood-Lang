@@ -1,0 +1,12 @@
+namespace hello_answers
+
+/// Joins the names with commas. An empty list gets a greeting of its own.
+pub fn greet_all(names: Vec<str>) -> str {
+    if names.is_empty() { return "hello, nobody" }
+    "hello, ${std.text.join(names, ", ")}"
+}
+
+test "greets everyone" {
+    assert greet_all(["ada", "grace"]) == "hello, ada, grace"
+    assert greet_all([]) == "hello, nobody"
+}

@@ -1,0 +1,5 @@
+Package {
+    name: "todo"
+    entry: "todo.main"
+    caps: [.Env, .Fs, .Stdio]
+}

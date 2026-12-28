@@ -1,0 +1,48 @@
+namespace errors_answers
+
+@derive(Copy, Eq, Show)
+pub enum AgeError {
+    Empty
+    NotANumber
+    TooOld { age: u64 }
+}
+
+pub fn parse_age(text: str) -> u64 fails { AgeError } {
+    if text.trim().is_empty() { fail AgeError.Empty }
+    let age = std.num.parse_u64(text.trim()) catch { _ => fail AgeError.NotANumber }
+    if age > 130 { fail AgeError.TooOld { age } }
+    age
+}
+
+/// This is the function the compiler sends you to: its `catch` named every case, and now
+/// there is one more. `years_apart` only passes failures on, so it does not change.
+pub fn describe(text: str) -> str {
+    try {
+        let age = parse_age(text)?
+        "age $age"
+    } catch {
+        AgeError.Empty => "please type an age",
+        AgeError.NotANumber => "that is not a number",
+        AgeError.TooOld { age } => "$age is a stretch",
+    }
+}
+
+/// `?? 0` turns anything unreadable into an age that can never win.
+pub fn oldest(texts: Vec<str>) -> u64 {
+    let best: u64 = 0
+    for text in texts {
+        best = std.num.max(best, parse_age(text) ?? 0)
+    }
+    best
+}
+
+test "blank input has its own message" {
+    assert describe("  ") == "please type an age"
+    assert describe("x") == "that is not a number"
+    assert describe("42") == "age 42"
+}
+
+test "unreadable ages are skipped" {
+    assert oldest(["30", "abc", "", "42", "900"]) == 42
+    assert oldest(["abc"]) == 0
+}

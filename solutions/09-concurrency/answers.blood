@@ -1,0 +1,33 @@
+namespace concurrency_answers
+
+/// Each task gives its number back, and only this function touches the list.
+pub fn counted() -> u64 needs { std.tasks.Tasks } {
+    let (a, b) = all { 1u64, 2u64 }
+    let hits: Vec<u64> = [a, b]
+    hits.len()
+}
+
+priv fn count_up(n: u64) -> u64 {
+    let sum: u64 = 0
+    for i in 0..n { sum += i }
+    sum
+}
+
+/// `all` gives a pair. `race` gives one `u64`: the first arm to finish wins and the other
+/// is cancelled, so there is only one answer to give.
+pub fn either(a: u64, b: u64) -> u64 needs { std.tasks.Tasks } {
+    race { count_up(a), count_up(b) }
+}
+
+test "both hits are counted" {
+    provide { std.tasks.Tasks.Deterministic } {
+        assert counted() == 2
+    }
+}
+
+test "one of the two wins" {
+    provide { std.tasks.Tasks.Deterministic } {
+        let winner = either(10, 100)
+        assert winner == 45 || winner == 4950
+    }
+}

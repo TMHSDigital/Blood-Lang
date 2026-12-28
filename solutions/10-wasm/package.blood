@@ -1,0 +1,4 @@
+Package {
+    name: "cells_answers"
+    ffi: Ffi { symbols: ["cells_count"] }
+}

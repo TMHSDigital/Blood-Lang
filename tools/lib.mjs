@@ -30,11 +30,16 @@ export function projects() {
         name: manifest.match(/name:\s*"([^"]+)"/)[1],
         entry: manifest.match(/entry:\s*"([^"]+)"/)?.[1],
         files: bloodFiles(dir),
+        // A demo that pins its own toolchain is a package of its own, outside the workspace.
+        standalone: manifest.match(/toolchain:\s*"([^"]+)"/)?.[1],
         expected: existsSync(join(root, dir, "expected.txt")) ? read(dir, "expected.txt") : undefined,
       };
     }),
   );
 }
+
+/** One tested answer to a lesson's "Try it" exercises. */
+export const answers = (lesson) => read("solutions", lesson, "answers.blood");
 
 /** Programs that must not compile (or whose test must fail), with the compiler's words. */
 export function refusals() {

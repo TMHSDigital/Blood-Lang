@@ -92,6 +92,8 @@ footer p { margin: 0 0 0.35rem; max-width: 46rem; }
 .lessons .learn { color: var(--muted); }
 .lessons .state { color: var(--owns); font-weight: 550; visibility: hidden; }
 .lessons .finished .state { visibility: visible; }
+.demos a { grid-template-columns: 7rem minmax(0, 1fr); }
+.answers { margin-top: 1.2rem; }
 .note { color: var(--muted); margin: 1rem 0 0; }
 
 .life canvas { display: block; width: 100%; aspect-ratio: 8 / 3; border-radius: 10px; background: var(--panel); touch-action: none; cursor: crosshair; image-rendering: pixelated; }
@@ -148,6 +150,7 @@ summary { cursor: pointer; font-weight: 600; padding: 0.35rem 0; }
 
 .plain-page { max-width: 48rem; padding-top: 1.8rem; }
 .plain-page h1 { margin-bottom: 1.2rem; }
+.plain-page .lede { margin-bottom: 1.8rem; }
 .refusal { margin-top: 3.5rem; }
 .refusal h2 { margin-bottom: 0.9rem; }
 
@@ -162,6 +165,8 @@ summary { cursor: pointer; font-weight: 600; padding: 0.35rem 0; }
   .notes { grid-template-columns: minmax(0, 1fr); }
   .anatomy pre { font-size: clamp(0.68rem, 3.3vw, 0.92rem); }
   .lessons a { grid-template-columns: 2rem minmax(0, 1fr) auto; }
+  .lessons.demos a { grid-template-columns: minmax(0, 1fr); }
+  .lessons.demos .learn { grid-column: 1; }
   .lessons .learn { grid-column: 2 / -1; grid-row: 2; }
   .life canvas { aspect-ratio: 4 / 3; }
 }

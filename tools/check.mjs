@@ -8,7 +8,7 @@ import { spawnSync } from "node:child_process";
 import { cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fences, projects, read, refusals, root, toolchain } from "./lib.mjs";
+import { answers, fences, projects, read, refusals, root, toolchain } from "./lib.mjs";
 
 const args = process.argv.slice(2);
 const update = args.includes("--update");
@@ -78,10 +78,34 @@ if (show >= 0) {
 
 console.log(blood(["--version"]).stdout.trim());
 
-for (const verb of ["check", "lint", "test"]) {
-  const run = blood([verb]);
-  const clean = run.ok && !(verb === "lint" && /warning/.test(run.all));
-  report(`blood ${verb}`, clean, run.all);
+function verify(label, cwd) {
+  for (const verb of ["check", "lint", "test"]) {
+    const run = blood([verb], cwd);
+    const clean = run.ok && !(verb === "lint" && /warning/.test(run.all));
+    report(`${label}: blood ${verb}`, clean, run.all);
+  }
+}
+
+verify("workspace");
+
+for (const p of projects().filter((p) => p.standalone)) {
+  report(`${p.dir} pins Blood ${toolchain()}`, p.standalone === toolchain(), `it pins ${p.standalone}`);
+  if (!latest) {
+    verify(p.dir, join(root, p.dir));
+    continue;
+  }
+  // Its dependencies come from the same release as the compiler, so lock them again.
+  inTemp((dir) => {
+    cpSync(join(root, p.dir), dir, { recursive: true });
+    const locked = blood(["pkg", "lock"], dir);
+    if (locked.ok) verify(p.dir, dir);
+    else report(`${p.dir} finds its packages`, false, locked.all);
+  });
+}
+
+for (const p of projects().filter((p) => p.group === "lessons")) {
+  const found = answers(p.slug).includes('\ntest "');
+  report(`${p.dir} has tested answers`, found, `solutions/${p.slug}/answers.blood has no tests`);
 }
 
 for (const p of projects()) {

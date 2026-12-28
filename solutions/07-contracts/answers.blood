@@ -1,0 +1,34 @@
+namespace contracts_answers
+
+pub type Rating = u64 where self <= 5
+
+/// No check for 6 stars, because 6 is not a `Rating`.
+pub fn stars(rating: Rating) -> str {
+    let out = ""
+    for _ in 0..rating { out.push("*") }
+    out
+}
+
+/// The second exercise stops the program: `split_evenly(90, 0)` breaks `requires people > 0`.
+/// When a zero can really turn up, ask before you call.
+pub fn share(total: u64, people: u64) -> Option<u64> {
+    if people == 0 { return .None }
+    .Some(split_evenly(total, people))
+}
+
+pub fn split_evenly(total: u64, people: u64) -> u64
+    requires people > 0
+{
+    total / people
+}
+
+test "as many stars as the rating" {
+    assert stars(3) == "***"
+    assert stars(0) == ""
+    assert Rating.check(6) is .None
+}
+
+test "nobody to share with" {
+    assert share(90, 0) is .None
+    assert share(90, 4) == .Some(22)
+}

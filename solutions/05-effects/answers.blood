@@ -1,0 +1,33 @@
+namespace effects_answers
+
+pub service Greeter {
+    fn greet(name: str) -> str;
+}
+
+pub layer Greeter.Shouting: Greeter {
+    fn greet(name: str) -> str { "HEY ${name.upper()}!" }
+}
+
+pub fn welcome(name: str) -> str needs { Greeter } {
+    "${Greeter.greet(name)} Come in."
+}
+
+/// Times some work. The clock is a service, so a test can bring one that stands still.
+pub fn timed() -> str needs { std.sys.Clock } {
+    let start = std.sys.Clock.now()
+    let sum: u64 = 0
+    for i in 0..1_000 { sum += i }
+    "added up to $sum in ${std.sys.Clock.now() - start} ns"
+}
+
+test "the greeter shouts" {
+    provide { Greeter.Shouting } {
+        assert welcome("ada") == "HEY ADA! Come in."
+    }
+}
+
+test "on a stopped clock, no time passes" {
+    provide { std.sys.Clock.Fixed } {
+        assert timed() == "added up to 499500 in 0 ns"
+    }
+}

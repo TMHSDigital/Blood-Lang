@@ -6,3 +6,5 @@ _site/
 visits.txt
 journal.txt
 /tally
+/todo
+todo.json

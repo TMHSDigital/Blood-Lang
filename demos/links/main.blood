@@ -1,0 +1,81 @@
+/// A small web service that remembers links under short names.
+namespace links
+
+@derive(std.Json, Eq, Show)
+pub struct Link { name: str, url: str }
+
+@derive(Copy, Eq, Show)
+pub enum Rejected {
+    NameTaken
+    BadName
+    BadUrl
+}
+
+/// Which HTTP status each problem becomes. `std.NotFound` already knows that it is a 404.
+impl http.Status for Rejected {
+    fn status(e: Self) -> u16 {
+        match e {
+            .NameTaken => 409,
+            .BadName => 422,
+            .BadUrl => 422,
+        }
+    }
+}
+
+/// The whole API. `@derive(http.Api)` writes the router and a typed client from this.
+@derive(http.Api)
+pub service Links {
+    @http.get(path: "/links")
+    fn list() -> Vec<Link>
+
+    @http.get(path: "/links/{name}")
+    fn get(name: str) -> Link fails { std.NotFound }
+
+    @http.post(path: "/links", status: 201)
+    @http.body(link)
+    fn add(link: Link) -> Link fails { Rejected }
+}
+
+/// The rules for a new link. No server, no lock, no services: just a question and an answer.
+pub fn check(link: Link) fails { Rejected } {
+    if link.name.is_empty() || link.name.len() > 32 { fail Rejected.BadName }
+    for c in link.name.chars() {
+        let ok = (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-'
+        if !ok { fail Rejected.BadName }
+    }
+    if !link.url.starts_with("https://") && !link.url.starts_with("http://") { fail Rejected.BadUrl }
+}
+
+/// Keeps links in memory until the program stops. The mutex is there because the server
+/// can answer several requests at once.
+pub layer Links.Memory: Links {
+    let saved: std.sync.Shared<std.sync.Mutex<Vec<Link>>> = std.sync.Shared.new_mutex<Vec<Link>>([])
+
+    fn list() -> Vec<Link> { std.sync.Shared.with_mutex(saved, { links => links.clone() }) }
+
+    fn get(name: str) -> Link fails { std.NotFound } {
+        let found = std.sync.Shared.with_mutex(saved, { links => links.find({ l => l.name == name }) })
+        found ?? fail std.NotFound {}
+    }
+
+    /// Looking for the name and adding the link happen under one lock, so two requests
+    /// cannot both be told that a name is free.
+    fn add(link: Link) -> Link fails { Rejected } {
+        check(link)?
+        let added = std.sync.Shared.with_mutex(saved, { mut links =>
+            let free = links.find({ l => l.name == link.name }) is .None
+            if free { links.push(link.clone()) }
+            free
+        })
+        if !added { fail Rejected.NameTaken }
+        link.clone()
+    }
+}
+
+/// `http.serve` listens on this computer only.
+pub fn main() fails { std.sys.IoError, http.RouteConflict } {
+    provide { std.sys.Host, Links.Memory, Links.Http.App } {
+        std.sys.Stdio.eprintln("listening on http://localhost:8080/links")
+        http.serve(8080)?
+    }
+}

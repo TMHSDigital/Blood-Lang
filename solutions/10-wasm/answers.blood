@@ -1,0 +1,37 @@
+namespace cells_answers
+
+priv fn older(age: u8) -> u8 { if age < 255 { age + 1 } else { 255 } }
+
+/// HighLife is Life with one more way to be born. `cells.step` can call this in place of
+/// its own `match`, with the count from `neighbours`.
+pub fn highlife(age: u8, neighbours: u64) -> u8 {
+    match neighbours {
+        2 if age != 0 => older(age),
+        3 => older(age),
+        6 if age == 0 => 1,
+        _ => 0,
+    }
+}
+
+/// Add `"cells_count"` to `symbols` in `package.blood`, rebuild, and call
+/// `cells_count(grid, size)` from JavaScript.
+@export("cells_count")
+pub fn cells_count(grid: [u8]) -> u32 {
+    let count: u32 = 0
+    for cell in grid {
+        if cell != 0 { count += 1 }
+    }
+    count
+}
+
+test "six neighbours bring a cell to life, and do not keep one alive" {
+    assert highlife(0, 6) == 1
+    assert highlife(4, 6) == 0
+    assert highlife(4, 2) == 5
+    assert highlife(0, 2) == 0
+}
+
+test "only living cells are counted" {
+    let grid: Vec<u8> = [0, 1, 0, 9]
+    assert cells_count(grid) == 2
+}
