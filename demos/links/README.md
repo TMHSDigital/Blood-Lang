@@ -2,10 +2,11 @@
 
 A small web service that remembers links under short names. You describe the API once, as a `service`, and Blood writes the router and a client from it.
 
-This one is a package of its own, because it uses Blood's `http` package. The first command downloads it:
+This one is a package of its own, because it uses Blood's `http` package. `blood pkg fetch` downloads it and checks it against `package.lock`:
 
 ```sh
 cd demos/links
+blood pkg fetch
 blood test
 blood run
 ```

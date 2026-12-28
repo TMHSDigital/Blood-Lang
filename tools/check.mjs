@@ -91,7 +91,9 @@ verify("workspace");
 for (const p of projects().filter((p) => p.standalone)) {
   report(`${p.dir} pins Blood ${toolchain()}`, p.standalone === toolchain(), `it pins ${p.standalone}`);
   if (!latest) {
-    verify(p.dir, join(root, p.dir));
+    const fetched = blood(["pkg", "fetch"], join(root, p.dir));
+    if (fetched.ok) verify(p.dir, join(root, p.dir));
+    else report(`${p.dir} fetches its packages`, false, fetched.all);
     continue;
   }
   // Its dependencies come from the same release as the compiler, so lock them again.
